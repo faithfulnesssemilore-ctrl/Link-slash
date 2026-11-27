@@ -22,12 +22,21 @@ class LinkController extends Controller
     {
         $owner = $request->user();
         abort_unless($owner instanceof User, 403);
+        $today = CarbonImmutable::now('UTC')->startOfDay();
+        $analyticsDates = collect(range(6, 0))
+            ->map(fn (int $daysAgo): string => $today->subDays($daysAgo)->toDateString());
+        $analyticsStart = $analyticsDates->first();
 
         return view('links.index', [
             'links' => $owner->shortLinks()
                 ->withSum('dailyAnalytics', 'total_clicks')
+                ->with(['dailyAnalytics' => fn ($query) => $query
+                    ->whereDate('date', '>=', $analyticsStart)
+                    ->whereDate('date', '<=', $today->toDateString())
+                    ->orderBy('date')])
                 ->latest()
                 ->paginate(25),
+            'analyticsDates' => $analyticsDates,
         ]);
     }
 

@@ -202,3 +202,65 @@ if (form) {
 		}
 	});
 }
+
+document.addEventListener('click', (event) => {
+	if (!(event.target instanceof Element)) {
+		return;
+	}
+
+	const trigger = event.target.closest('[data-qr-code-url]');
+	if (!trigger) {
+		return;
+	}
+
+	const modal = document.createElement('div');
+	const dialog = document.createElement('section');
+	const close = document.createElement('button');
+	const title = document.createElement('h2');
+	const code = document.createElement('div');
+	const url = document.createElement('p');
+
+	modal.className = 'fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4';
+	dialog.className = 'w-full max-w-sm rounded-lg border border-neutral-200 bg-white p-6 text-center shadow-xl dark:border-neutral-700 dark:bg-neutral-900';
+	dialog.setAttribute('role', 'dialog');
+	dialog.setAttribute('aria-modal', 'true');
+	dialog.setAttribute('aria-labelledby', 'dashboard-qr-title');
+	dialog.tabIndex = -1;
+	close.type = 'button';
+	close.className = 'float-right rounded border border-neutral-300 px-3 py-1 text-sm dark:border-neutral-600';
+	close.textContent = 'Close';
+	title.id = 'dashboard-qr-title';
+	title.className = 'text-lg font-semibold text-neutral-900 dark:text-white';
+	title.textContent = 'QR code';
+	code.className = 'mx-auto my-5 flex min-h-48 items-center justify-center';
+	url.className = 'break-all text-sm text-neutral-600 dark:text-neutral-300';
+	url.textContent = trigger.dataset.qrCodeUrl;
+	dialog.append(close, title, code, url);
+	modal.append(dialog);
+	document.body.append(modal);
+
+	const dismiss = () => modal.remove();
+	close.addEventListener('click', dismiss);
+	modal.addEventListener('click', (clickEvent) => {
+		if (clickEvent.target === modal) {
+			dismiss();
+		}
+	});
+	modal.addEventListener('keydown', (keyEvent) => {
+		if (keyEvent.key === 'Escape') {
+			dismiss();
+		}
+	});
+	dialog.focus();
+
+	if (window.QRCode) {
+		new window.QRCode(code, {
+			text: trigger.dataset.qrCodeUrl,
+			width: 180,
+			height: 180,
+			correctLevel: window.QRCode.CorrectLevel.M,
+		});
+	} else {
+		code.textContent = 'QR code generator is unavailable.';
+	}
+});
