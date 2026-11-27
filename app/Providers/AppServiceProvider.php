@@ -94,10 +94,6 @@ class AppServiceProvider extends ServiceProvider
             $invalidSettings[] = 'SESSION_ENCRYPT=true and SESSION_SECURE_COOKIE=true';
         }
 
-        if (in_array(config('mail.default'), ['log', 'array'], true)) {
-            $invalidSettings[] = 'production MAIL_MAILER';
-        }
-
         if ($invalidSettings !== []) {
             throw new LogicException('Invalid production configuration: '.implode(', ', $invalidSettings));
         }
