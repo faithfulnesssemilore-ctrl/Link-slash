@@ -65,7 +65,7 @@ class AppServiceProvider extends ServiceProvider
 
     private function assertProductionConfiguration(): void
     {
-        if (! app()->isProduction()) {
+        if (! app()->isProduction() || app()->runningInConsole()) {
             return;
         }
 
